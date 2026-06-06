@@ -1,0 +1,311 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>StagePass Live - Booking Tiket Konser</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <main class="app-shell">
+      <header class="topbar">
+        <div class="brand-lockup">
+          <span class="brand-mark">SP</span>
+          <div>
+            <p class="eyebrow">StagePass Live</p>
+            <h1>Booking tiket konser</h1>
+          </div>
+        </div>
+        <div class="topbar-actions">
+          <button class="ghost-btn icon-btn" id="darkModeToggle" type="button" aria-label="Ganti tema">Mode</button>
+          <button class="ghost-btn compact-btn" id="resetDemo" type="button">Reset</button>
+        </div>
+      </header>
+
+      <section class="hero">
+        <div class="hero-copy">
+          <p class="venue" id="heroVenue">Multi event - seat booking - QR sekali pakai</p>
+          <h2 id="heroTitle">Pesan tiket seperti bioskop, pilih show dan kursi dari satu web app.</h2>
+          <div class="hero-actions">
+            <button class="primary-btn hero-btn" data-jump="events" type="button">Cari event</button>
+            <button class="glass-btn" data-jump="tickets" type="button">Lihat tiket</button>
+          </div>
+        </div>
+        <div class="hero-stats">
+          <div>
+            <strong id="soldCount">0</strong>
+            <span>Kursi terjual</span>
+          </div>
+          <div>
+            <strong id="revenueCount">Rp0</strong>
+            <span>Omzet simulasi</span>
+          </div>
+        </div>
+      </section>
+
+      <nav class="tabs" aria-label="Menu aplikasi">
+        <button class="tab active" data-screen="events"><span>Explore</span><b>Event</b></button>
+        <button class="tab" data-screen="booking"><span>Seat</span><b>Booking</b></button>
+        <button class="tab" data-screen="tickets"><span>Order</span><b>Tiket</b></button>
+        <button class="tab" data-screen="scanner"><span>Gate</span><b>Scan</b></button>
+        <button class="tab" data-screen="admin"><span>Manage</span><b>Admin</b></button>
+      </nav>
+
+      <section class="screen active" id="events">
+        <div class="toolbar">
+          <div>
+            <p class="section-label">Pilih Show</p>
+            <h3>Event & jadwal tersedia</h3>
+          </div>
+          <span class="availability-pill" id="eventCountText">0 show</span>
+        </div>
+        <div class="discover-bar">
+          <label class="search-field" for="eventSearch">
+            <span>Cari</span>
+            <input id="eventSearch" placeholder="Nama event atau venue" autocomplete="off" />
+          </label>
+          <div class="chip-row" aria-label="Filter panel tiket">
+            <button class="chip active" data-panel-filter="all" type="button">Semua</button>
+            <button class="chip" data-panel-filter="vip" type="button">VIP</button>
+            <button class="chip" data-panel-filter="premium" type="button">Premium</button>
+            <button class="chip" data-panel-filter="regular" type="button">Regular</button>
+          </div>
+        </div>
+        <div class="event-list" id="eventList"></div>
+      </section>
+
+      <section class="screen" id="booking">
+        <form class="panel" id="bookingForm">
+          <div class="stepper" aria-label="Tahap booking">
+            <span class="done">Show</span>
+            <span class="active">Kursi</span>
+            <span>Data</span>
+            <span>Bayar</span>
+          </div>
+          <div class="booking-head">
+            <div>
+              <p class="section-label">Booking</p>
+              <h3 id="bookingEventTitle">Pilih event dulu</h3>
+              <span id="bookingEventMeta">Buka tab Event untuk memilih show.</span>
+            </div>
+            <button class="ghost-btn" id="backToEvents" type="button">Ganti</button>
+          </div>
+
+          <div class="buyer-grid">
+            <div class="field">
+              <label for="buyerName">Nama pembeli</label>
+              <input id="buyerName" name="buyerName" autocomplete="name" placeholder="Contoh: Raka Putra" required />
+            </div>
+            <div class="field">
+              <label for="buyerPhone">Nomor WhatsApp</label>
+              <input id="buyerPhone" name="buyerPhone" inputmode="tel" placeholder="08xxxxxxxxxx" required />
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="ticketType">Panel tiket</label>
+            <select id="ticketType" name="ticketType"></select>
+          </div>
+
+          <div class="seat-panel">
+            <div class="stage">STAGE</div>
+            <div class="seat-legend" aria-label="Keterangan kursi">
+              <span><i class="legend-box available"></i>Available</span>
+              <span><i class="legend-box selected"></i>Dipilih</span>
+              <span><i class="legend-box sold"></i>Sold</span>
+              <span><i class="legend-box locked"></i>Beda panel</span>
+            </div>
+            <div class="seat-map" id="seatMap" aria-label="Peta kursi konser"></div>
+            <div class="selected-seats">
+              <span>Kursi dipilih</span>
+              <strong id="selectedSeatsText">Belum ada</strong>
+            </div>
+          </div>
+
+          <div class="order-note">
+            <strong>Instant e-ticket</strong>
+            <span>QR tiket langsung muncul setelah booking berhasil. Maksimal 6 kursi per transaksi.</span>
+          </div>
+          <div class="summary-row">
+            <span>Total</span>
+            <strong id="totalPrice">Rp0</strong>
+          </div>
+
+          <button class="primary-btn" id="bookButton" type="submit" disabled>Pilih show dulu</button>
+        </form>
+      </section>
+
+      <section class="screen" id="tickets">
+        <div class="toolbar">
+          <div>
+            <p class="section-label">Tiket Saya</p>
+            <h3 id="ticketTitle">Belum ada tiket</h3>
+          </div>
+          <button class="ghost-btn" id="seedDemo" type="button">Demo</button>
+        </div>
+        <div class="ticket-search-bar">
+          <input id="ticketSearch" placeholder="Cari nama/kode/seat..." style="max-width:180px;" />
+          <select id="ticketFilter">
+            <option value="all">Semua</option>
+            <option value="unused">Belum Digunakan</option>
+            <option value="used">Sudah Digunakan</option>
+          </select>
+        </div>
+        <div class="ticket-export-bar">
+          <button class="ghost-btn" id="exportCsvBtn" type="button">Export CSV</button>
+          <button class="ghost-btn" id="exportPdfBtn" type="button">Export PDF</button>
+        </div>
+        <div class="ticket-list" id="ticketList"></div>
+      </section>
+
+      <section class="screen" id="scanner">
+        <div class="scanner-panel">
+          <div class="scanner-head">
+            <div>
+              <p class="section-label">Gate Crew</p>
+              <h3>Scan QR masuk konser</h3>
+            </div>
+            <button class="ghost-btn" id="cameraToggle" type="button">Kamera</button>
+          </div>
+
+          <div class="camera-box">
+            <video id="cameraPreview" playsinline muted></video>
+            <div class="scan-frame"></div>
+            <p id="cameraHint">Aktifkan kamera atau masukkan kode tiket manual.</p>
+          </div>
+
+          <form class="manual-scan" id="manualScanForm">
+            <input id="manualCode" placeholder="Kode tiket, contoh SP-AB12CD34" autocomplete="off" />
+            <button type="submit">Validasi</button>
+          </form>
+
+          <div class="scan-result idle" id="scanResult">
+            <strong>Menunggu tiket</strong>
+            <span>Hasil validasi akan muncul di sini.</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="screen" id="admin">
+        <div class="admin-login panel" id="adminLogin">
+          <p class="section-label">Admin Panel</p>
+          <h3>Masuk dashboard</h3>
+          <div class="field">
+            <label for="adminPin">PIN admin</label>
+            <input id="adminPin" type="password" inputmode="numeric" placeholder="123456" />
+          </div>
+          <button class="primary-btn" id="adminLoginButton" type="button">Masuk admin</button>
+        </div>
+
+        <div class="admin-dashboard" id="adminDashboard" hidden>
+          <div class="toolbar">
+            <div>
+              <p class="section-label">Dashboard</p>
+              <h3>Kontrol event & gate</h3>
+            </div>
+            <button class="ghost-btn" id="adminLogoutButton" type="button">Keluar</button>
+          </div>
+
+          <div class="admin-grid">
+            <article class="metric-card">
+              <span>Total tiket</span>
+              <strong id="adminTicketCount">0</strong>
+            </article>
+            <article class="metric-card">
+              <span>Check-in</span>
+              <strong id="adminUsedCount">0</strong>
+            </article>
+            <article class="metric-card">
+              <span>Omzet</span>
+              <strong id="adminRevenue">Rp0</strong>
+            </article>
+          </div>
+
+          <form class="panel" id="eventForm">
+            <p class="section-label">Tambah Event</p>
+            <div class="field">
+              <label for="eventName">Nama event</label>
+              <input id="eventName" placeholder="Contoh: Midnight Harmony" required />
+            </div>
+            <div class="field">
+              <label for="eventVenue">Venue</label>
+              <input id="eventVenue" placeholder="Contoh: JIExpo Kemayoran" required />
+            </div>
+            <div class="field">
+              <label for="eventDesc">Deskripsi event</label>
+              <textarea id="eventDesc" placeholder="Deskripsi singkat event" rows="2"></textarea>
+            </div>
+            <div class="field">
+              <label for="eventContact">Kontak/CP</label>
+              <input id="eventContact" placeholder="0812xxxx / email" />
+            </div>
+            <div class="field-row">
+              <div class="field">
+                <label for="eventDate">Tanggal</label>
+                <input id="eventDate" type="date" required />
+              </div>
+              <div class="field">
+                <label for="eventTime">Jam</label>
+                <input id="eventTime" type="time" required />
+              </div>
+            </div>
+            <button class="primary-btn" type="submit">Tambah show</button>
+          </form>
+
+          <form class="panel" id="changePinForm">
+            <p class="section-label">Keamanan</p>
+            <h3>Ubah PIN Admin</h3>
+            <div class="field">
+              <label for="oldPin">PIN lama</label>
+              <input id="oldPin" type="password" inputmode="numeric" placeholder="PIN lama" required />
+            </div>
+            <div class="field">
+              <label for="newPin">PIN baru</label>
+              <input id="newPin" type="password" inputmode="numeric" placeholder="Minimal 4 digit angka" required minlength="4" />
+            </div>
+            <button class="primary-btn" type="submit">Ubah PIN</button>
+          </form>
+
+          <div class="panel">
+            <div class="toolbar tight">
+              <div>
+                <p class="section-label">Manajemen</p>
+                <h3>Daftar event & tiket</h3>
+              </div>
+            </div>
+            <div class="admin-event-list" id="adminEventList"></div>
+            <div class="admin-ticket-list" id="adminTicketList"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <template id="ticketTemplate">
+      <article class="ticket-card">
+        <div class="ticket-main">
+          <div>
+            <p class="section-label ticket-type"></p>
+            <h3 class="ticket-owner"></h3>
+            <span class="ticket-code"></span>
+          </div>
+          <span class="ticket-status"></span>
+        </div>
+        <div class="seat-badge">
+          <span class="ticket-seat"></span>
+          <span class="ticket-price"></span>
+        </div>
+        <div class="qr-wrap">
+          <img alt="QR tiket konser" class="qr-image" />
+          <div class="qr-fallback" aria-hidden="true"></div>
+        </div>
+        <div class="ticket-meta">
+          <span class="ticket-event"></span>
+          <span class="ticket-gate">Gate A</span>
+        </div>
+      </article>
+    </template>
+
+    <script src="app.js"></script>
+    <div id="toast" class="toast"></div>
+  </body>
+</html>
